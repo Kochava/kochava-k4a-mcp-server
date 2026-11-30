@@ -13,13 +13,13 @@ You don't need a Kochava account to get started. The server includes two **publi
 1. **`kochava_free_app_analytics_get_tos`** — Review the Free App Analytics Terms of Service
 2. **`kochava_free_app_analytics_create_acc_and_get_auth_key`** — Create a free account and receive your API key instantly, right in the conversation
 
-Once you have your API key, set it as the `authentication-key` header and the full suite of 50 tools becomes available.
+Once you have your API key, send it in the `authentication-key` header (or `x-api-key` — see [Authentication](#authentication)) and the full suite of 50 tools becomes available.
 
 ## Connect
 
 **Endpoint**: `https://analytics.mcp.kochava.com/mcp`
 **Transport**: Streamable HTTP
-**Authentication**: OAuth (recommended — sign in with your Kochava account via Claude's native connector support) or an `authentication-key` header (for the no-account Free App Analytics signup flow)
+**Authentication**: OAuth (recommended — sign in with your Kochava account via Claude's native connector support) or your API key in an `authentication-key` header (`x-api-key` is accepted as an alias — see [Authentication](#authentication))
 
 ### Claude Desktop
 
@@ -33,9 +33,9 @@ If you have a Kochava account, Claude Desktop can connect directly through Anthr
 
 Once connected, the full suite of 50 tools is available immediately — no API key to copy or config file to edit. Connectors you add in Desktop also show up on claude.ai and mobile, since they sync across every Claude surface tied to your account.
 
-**Alternative: Free App Analytics signup, or manual config.**
+**Alternative: API key, Free App Analytics signup, or manual config.**
 
-If you don't have a Kochava account yet, or prefer to configure the server by hand, edit the config file directly — there's no in-app "Edit Config" shortcut for this path:
+If you already have an API key, you can add it in-app as a custom connector — see [Claude custom connector (API key)](#claude-custom-connector-api-key). If you don't have a Kochava account yet, or prefer to configure the server by hand, edit the config file directly — there's no in-app "Edit Config" shortcut for this path:
 
 - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
 - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
@@ -58,10 +58,22 @@ If you don't have a Kochava account yet, or prefer to configure the server by ha
 
 Requires Node.js (for `npx`). Leave `authentication-key` empty or omit the `--header` argument entirely to start with FAA signup tools only. Fully quit and reopen Claude Desktop after saving for the change to take effect — the connector then shows up under **Customize → Connectors**, where you can review its tool permissions.
 
+### Claude custom connector (API key)
+
+To connect with an API key through Claude's **Add custom connector** flow (claude.ai or Claude Desktop), set:
+
+- **URL**: `https://analytics.mcp.kochava.com/mcp`
+- **Custom header name**: `x-api-key` — not `authentication-key`, which Claude rejects ("Custom header names need Anthropic approval")
+- **Custom header value**: your Kochava API key
+
+`x-api-key` is an alias for `authentication-key`, so no approval request is needed — see [Authentication](#authentication).
+
+> **Organizations:** if an admin sets the header value on a connector shared across your organization, every member who uses it acts as that one Kochava account — including the write and delete tools. For per-user access, use the OAuth connector instead.
+
 ### Claude Code
 
 ```bash
-claude mcp add kochava --transport streamable-http https://analytics.mcp.kochava.com/mcp --header "authentication-key: YOUR_API_KEY"
+claude mcp add --transport http kochava https://analytics.mcp.kochava.com/mcp --header "authentication-key: YOUR_API_KEY"
 ```
 
 Omit the `--header` argument entirely to start with FAA signup tools only. Run `claude mcp get kochava` afterward to confirm — it should report `Status: ✔ Connected`.
@@ -130,6 +142,8 @@ This shows up under **User** when you run **Chat: Open Customizations → MCP Se
 ## Tools
 
 50 tools total: 31 read-only, 19 write or delete (create/update/delete operations, plus two backfill tools that re-ingest cost data over a date range).
+
+If your account also has Kochava MMM access, MMM tools (networks, cost curves, and MMM metrics queries) are added to the tool list automatically, in addition to the 50 above — no separate connection needed.
 
 ### Free App Analytics (no auth required)
 
@@ -250,7 +264,11 @@ This shows up under **User** when you run **Chat: Open Customizations → MCP Se
 
 **Without a key**: You can connect and use the two FAA signup tools to create a free account. Your API key is returned immediately in the conversation.
 
-**With a key**: Set the `authentication-key` header to your Kochava API key. All 50 tools become available.
+**With a key**: Send your Kochava API key in the `authentication-key` header. All 50 tools become available.
+
+**`x-api-key` alias**: `x-api-key` is accepted as an identical alternative to `authentication-key`, for clients that restrict which header names you can set (such as Claude's custom connectors). Send only one credential: a non-empty `authentication-key` is used over `x-api-key`, and either API-key header overrides an OAuth token.
+
+**OAuth**: The Kochava for Advertisers connector in Claude's Connector Directory signs you in with your Kochava account instead of an API key. Discovery metadata is published at `https://analytics.mcp.kochava.com/.well-known/oauth-protected-resource` (authorization server `https://iam.kochava.com/hydra/public`, required scope `k4a.mcp.access`). The authorization server doesn't support dynamic client registration, so other MCP clients should use an API key.
 
 **Free App Analytics** gives you 30 days of data retention. Upgrade to Enterprise for unlimited retention — same API key, same MCP connection, zero migration.
 
@@ -258,9 +276,13 @@ This shows up under **User** when you run **Chat: Open Customizations → MCP Se
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| 401 Unauthorized | Missing `authentication-key` header | Add your API key as the `authentication-key` header |
-| 403 Invalid token | API key not recognized | Verify your key at [console.kochava.com](https://console.kochava.com) |
-| 503 Service unavailable | Auth service temporarily down | Retry in a few seconds |
+| 401 Unauthorized | No API key sent, or the OAuth sign-in couldn't be resolved (expired token, or no active Kochava account for that login) | Add your API key as the `authentication-key` (or `x-api-key`) header, or reconnect the OAuth connector; if it persists, contact support |
+| 403 Invalid authorization token | API key not recognized | Verify your key at [console.kochava.com](https://console.kochava.com) |
+| 403 Insufficient scope for this tool | OAuth grant is missing the `k4a.mcp.access` scope | Disconnect and reconnect the connector, approving access when prompted |
+| 403 This API key does not have access to Kochava MMP tools | Key belongs to an MMM-only account | Use a Kochava for Advertisers (MMP) API key, or contact support |
+| 503 Service unavailable | Authentication or entitlement service temporarily down | Retry in a few seconds |
+| `Global rate limit exceeded` / `Rate limit exceeded` | Server-wide request limit reached (shared across all clients) | Wait a moment and retry |
+| "Custom header names need Anthropic approval" (Claude) | Claude doesn't allow `authentication-key` as a custom header name | Use `x-api-key` instead — see [Claude custom connector](#claude-custom-connector-api-key) |
 | `account_exists` | Company name already registered | Use a different company name or log in at [console.kochava.com](https://console.kochava.com) |
 
 ## Support
