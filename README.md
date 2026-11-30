@@ -19,11 +19,23 @@ Once you have your API key, set it as the `authentication-key` header and the fu
 
 **Endpoint**: `https://analytics.mcp.kochava.com/mcp`
 **Transport**: Streamable HTTP
-**Authentication**: `authentication-key` header (optional for signup, required for data tools)
+**Authentication**: OAuth (recommended — sign in with your Kochava account via Claude's native connector support) or an `authentication-key` header (for API clients, and the no-account Free App Analytics signup flow)
 
 ### Claude Desktop
 
-Edit the config file directly — there's no in-app "Edit Config" shortcut:
+**Recommended: connect with OAuth — no config file needed.**
+
+If you have a Kochava account, Claude Desktop can connect directly through Anthropic's Connector Directory:
+
+1. Open **Settings → Connectors** in Claude Desktop.
+2. Click **Browse connectors** (or **+ Add**) and search for **"Kochava for Advertisers"**.
+3. Click **Connect** and sign in with your Kochava account (or SSO) when prompted.
+
+Once connected, the full suite of 50 tools is available immediately — no API key to copy or config file to edit. Connectors you add in Desktop also show up on claude.ai and mobile, since they sync across every Claude surface tied to your account.
+
+**Alternative: Free App Analytics signup, or manual config.**
+
+If you don't have a Kochava account yet, or prefer to configure the server by hand, edit the config file directly — there's no in-app "Edit Config" shortcut for this path:
 
 - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
 - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
