@@ -7,7 +7,7 @@
     "url": "https://github.com/Kochava/kochava-k4a-mcp-server",
     "source": "github"
   },
-  "version": "1.0.45",
+  "version": "1.0.46",
   "remotes": [
     {
       "type": "streamable-http",
@@ -15,7 +15,7 @@
       "headers": [
         {
           "name": "authentication-key",
-          "description": "Your Kochava API key. Leave empty to use FAA signup tools to create a free account and receive a key in-session.",
+          "description": "Your Kochava API key. Also accepted as an x-api-key header (use that name for Claude custom connectors). Leave empty to use FAA signup tools to create a free account and receive a key in-session.",
           "isRequired": false,
           "isSecret": true
         }
