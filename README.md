@@ -19,7 +19,7 @@ Once you have your API key, set it as the `authentication-key` header and the fu
 
 **Endpoint**: `https://analytics.mcp.kochava.com/mcp`
 **Transport**: Streamable HTTP
-**Authentication**: OAuth (recommended — sign in with your Kochava account via Claude's native connector support) or an `authentication-key` header (for API clients, and the no-account Free App Analytics signup flow)
+**Authentication**: OAuth (recommended — sign in with your Kochava account via Claude's native connector support) or an `authentication-key` header (for the no-account Free App Analytics signup flow)
 
 ### Claude Desktop
 
