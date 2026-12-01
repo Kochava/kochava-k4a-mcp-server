@@ -19,7 +19,7 @@ Once you have your API key, set it as the `authentication-key` header and the fu
 
 **Endpoint**: `https://analytics.mcp.kochava.com/mcp`
 **Transport**: Streamable HTTP
-**Authentication**: OAuth (recommended — sign in with your Kochava account via Claude's native connector support) or an `authentication-key` header (for the no-account Free App Analytics signup flow)
+**Authentication**: OAuth (recommended — sign in with your Kochava account via Claude's native connector support) or an API key header — `authentication-key` for manual/config-file setups, or `x-api-key` for Claude's native custom connector UI, which only accepts certain pre-approved header names — for the no-account Free App Analytics signup flow
 
 ### Claude Desktop
 
@@ -33,30 +33,33 @@ If you have a Kochava account, Claude Desktop can connect directly through Anthr
 
 Once connected, the full suite of 50 tools is available immediately — no API key to copy or config file to edit. Connectors you add in Desktop also show up on claude.ai and mobile, since they sync across every Claude surface tied to your account.
 
-**Alternative: Free App Analytics signup, or manual config.**
+**Alternative: using an API key (Free App Analytics signup, or an existing account that prefers a static key).**
 
-If you don't have a Kochava account yet, or prefer to configure the server by hand, edit the config file directly — there's no in-app "Edit Config" shortcut for this path:
+If you don't have a Kochava account yet, or prefer a static API key over OAuth, there are two ways to connect:
 
-- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-- Linux (beta): `~/.config/claude/claude_desktop_config.json`
+- **Claude's native custom connector (no local process required):** Settings → Connectors → **Add custom connector** → enter `https://analytics.mcp.kochava.com/mcp` → set Authentication to **No sign-in** → add a **Request header** named **`x-api-key`** with your API key as the value. Use `x-api-key`, not `authentication-key` — Claude only accepts certain pre-approved header names here, and `x-api-key` is one of them. This Request headers option is currently in beta and may not be visible to every organization yet; if you don't see it, use the manual config method below instead.
+- **Manual config via `mcp-remote`:** edit the config file directly — there's no in-app "Edit Config" shortcut for this path:
 
-```json
-{
-  "mcpServers": {
-    "kochava": {
-      "command": "npx",
-      "args": [
-        "-y", "mcp-remote",
-        "https://analytics.mcp.kochava.com/mcp",
-        "--header", "authentication-key:YOUR_API_KEY"
-      ]
+  - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+  - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+  - Linux (beta): `~/.config/claude/claude_desktop_config.json`
+
+  ```json
+  {
+    "mcpServers": {
+      "kochava": {
+        "command": "npx",
+        "args": [
+          "-y", "mcp-remote",
+          "https://analytics.mcp.kochava.com/mcp",
+          "--header", "authentication-key:YOUR_API_KEY"
+        ]
+      }
     }
   }
-}
-```
+  ```
 
-Requires Node.js (for `npx`). Leave `authentication-key` empty or omit the `--header` argument entirely to start with FAA signup tools only. Fully quit and reopen Claude Desktop after saving for the change to take effect — the connector then shows up under **Customize → Connectors**, where you can review its tool permissions.
+  Requires Node.js (for `npx`). Leave `authentication-key` empty or omit the `--header` argument entirely to start with FAA signup tools only. Fully quit and reopen Claude Desktop after saving for the change to take effect — the connector then shows up under **Customize → Connectors**, where you can review its tool permissions.
 
 ### Claude Code
 
@@ -250,7 +253,7 @@ This shows up under **User** when you run **Chat: Open Customizations → MCP Se
 
 **Without a key**: You can connect and use the two FAA signup tools to create a free account. Your API key is returned immediately in the conversation.
 
-**With a key**: Set the `authentication-key` header to your Kochava API key. All 50 tools become available.
+**With a key**: Set the `authentication-key` header to your Kochava API key (use `x-api-key` instead if you're connecting through Claude's native custom connector UI — see Claude Desktop above). All 50 tools become available.
 
 **Free App Analytics** gives you 30 days of data retention. Upgrade to Enterprise for unlimited retention — same API key, same MCP connection, zero migration.
 
@@ -258,7 +261,7 @@ This shows up under **User** when you run **Chat: Open Customizations → MCP Se
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| 401 Unauthorized | Missing `authentication-key` header | Add your API key as the `authentication-key` header |
+| 401 Unauthorized | Missing `authentication-key` (or `x-api-key`) header | Add your API key as the `authentication-key` header — or `x-api-key` if using Claude's native custom connector UI |
 | 403 Invalid token | API key not recognized | Verify your key at [console.kochava.com](https://console.kochava.com) |
 | 503 Service unavailable | Auth service temporarily down | Retry in a few seconds |
 | `account_exists` | Company name already registered | Use a different company name or log in at [console.kochava.com](https://console.kochava.com) |
