@@ -13,7 +13,7 @@ You don't need a Kochava account to get started. The server includes two **publi
 1. **`kochava_free_app_analytics_get_tos`** — Review the Free App Analytics Terms of Service
 2. **`kochava_free_app_analytics_create_acc_and_get_auth_key`** — Create a free account and receive your API key instantly, right in the conversation
 
-Once you have your API key, set it as the `authentication-key` header and the full suite of 50 tools becomes available.
+Once you have your API key, set it as the `authentication-key` header and the full suite of 53 tools becomes available.
 
 ## Connect
 
@@ -31,7 +31,7 @@ If you have a Kochava account, Claude Desktop can connect directly through Anthr
 2. Click **Browse connectors** (or **+ Add**) and search for **"Kochava for Advertisers"**.
 3. Click **Connect** and sign in with your Kochava account (or SSO) when prompted.
 
-Once connected, the full suite of 50 tools is available immediately — no API key to copy or config file to edit. Connectors you add in Desktop also show up on claude.ai and mobile, since they sync across every Claude surface tied to your account.
+Once connected, the full suite of 53 tools is available immediately — no API key to copy or config file to edit. Connectors you add in Desktop also show up on claude.ai and mobile, since they sync across every Claude surface tied to your account.
 
 **Alternative: using an API key (Free App Analytics signup, or an existing account that prefers a static key).**
 
@@ -64,12 +64,12 @@ If you don't have a Kochava account yet, or prefer a static API key over OAuth, 
 ### Claude Code
 
 ```bash
-claude mcp add kochava --transport streamable-http https://analytics.mcp.kochava.com/mcp --header "authentication-key: YOUR_API_KEY"
+claude mcp add --transport http kochava https://analytics.mcp.kochava.com/mcp --header "authentication-key: YOUR_API_KEY"
 ```
 
 Omit the `--header` argument entirely to start with FAA signup tools only. Run `claude mcp get kochava` afterward to confirm — it should report `Status: ✔ Connected`.
 
-This adds the server to the **current project only** (`claude mcp add` defaults to `-s local` scope). To use it from any directory, add `-s user` to the command instead.
+This adds the server to the **current project only** (`claude mcp add` defaults to `-s local` scope). To use it from any directory, add `-s user` before `kochava` in the command.
 
 ### Cursor
 
@@ -88,7 +88,7 @@ This adds the server to the **current project only** (`claude mcp add` defaults 
 }
 ```
 
-Leave `authentication-key` empty or omit the `headers` block entirely to start with FAA signup tools only. No `type` field is needed — Cursor connects over Streamable HTTP without one, confirmed hands-on (shows up as **Connected** with all 50 tools enabled).
+Leave `authentication-key` empty or omit the `headers` block entirely to start with FAA signup tools only. No `type` field is needed — Cursor connects over Streamable HTTP without one, confirmed hands-on (shows up as **Connected** with all 53 tools enabled).
 
 ### VS Code / GitHub Copilot
 
@@ -132,7 +132,7 @@ This shows up under **User** when you run **Chat: Open Customizations → MCP Se
 
 ## Tools
 
-50 tools total: 31 read-only, 19 write or delete (create/update/delete operations, plus two backfill tools that re-ingest cost data over a date range).
+53 tools total: 34 read-only and 19 that make changes (create, update and delete operations, free account signup, running a report query, and two backfill tools that re-ingest cost data over a date range).
 
 ### Free App Analytics (no auth required)
 
@@ -169,8 +169,9 @@ This shows up under **User** when you run **Chat: Open Customizations → MCP Se
 | Tool | Description |
 |------|-------------|
 | `kochava_create_app` | Create a new app in your advertiser account |
-| `kochava_get_app_settings` | Get an app's SDK key and session tracking settings |
-| `kochava_update_app` | Update an existing app's settings |
+| `kochava_get_app_settings` | Get an app's settings as the dashboard shows them: SDK key, session tracking, store details, privacy and consent, which device identifiers the SDK collects, and report delivery (credentials appear only as set or not set) |
+| `kochava_get_skan_conversion_model` | Get an Apple app's SKAdNetwork settings and conversion model |
+| `kochava_update_app` | Update an existing app's settings, including turning collection of each device identifier on or off. Previews the change unless confirmed. `sdk_send_id_updates` and `ibeacon_enabled` are no longer accepted, as they no longer do anything |
 | `kochava_get_app_group_memberships` | List the App Groups an app belongs to |
 | `kochava_update_app_groups` | Change which App Groups an app belongs to |
 
@@ -218,6 +219,7 @@ This shows up under **User** when you run **Chat: Open Customizations → MCP Se
 | `kochava_list_postback_templates` | List available postback templates for an app |
 | `kochava_configure_postback` | Create or update a postback trigger for a network |
 | `kochava_get_partner_configuration` | Get which events are shared with a partner network |
+| `kochava_list_app_partners` | List the partners configured on an app (networks, agencies, custom postbacks and private networks), active or disabled |
 
 ### Attribution Windows
 
@@ -233,6 +235,7 @@ This shows up under **User** when you run **Chat: Open Customizations → MCP Se
 | `kochava_list_app_groups` | List App Groups, or find the ones containing an app |
 | `kochava_list_smartlink_networks` | List networks eligible for SmartLink use |
 | `kochava_create_smartlink` | Create a SmartLink |
+| `kochava_list_smartlink_subdomains` | List an App Group's custom SmartLink subdomains and the apps each one serves |
 
 ### Fraud
 
@@ -253,7 +256,7 @@ This shows up under **User** when you run **Chat: Open Customizations → MCP Se
 
 **Without a key**: You can connect and use the two FAA signup tools to create a free account. Your API key is returned immediately in the conversation.
 
-**With a key**: Set the `authentication-key` header to your Kochava API key (use `x-api-key` instead if you're connecting through Claude's native custom connector UI — see Claude Desktop above). All 50 tools become available.
+**With a key**: Set the `authentication-key` header to your Kochava API key (use `x-api-key` instead if you're connecting through Claude's native custom connector UI — see Claude Desktop above). All 53 tools become available.
 
 **Free App Analytics** gives you 30 days of data retention. Upgrade to Enterprise for unlimited retention — same API key, same MCP connection, zero migration.
 
